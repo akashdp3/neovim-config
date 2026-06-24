@@ -99,6 +99,24 @@ pcall(function()
 		ensure_installed = vim.tbl_keys(servers),
 		automatic_enable = false,
 	})
+
+	local registry = require("mason-registry")
+	local tools = { "markdownlint" }
+
+	local function ensure_tools_installed()
+		for _, name in ipairs(tools) do
+			local ok, package = pcall(registry.get_package, name)
+			if ok and not package:is_installed() then
+				package:install()
+			end
+		end
+	end
+
+	if registry.refresh then
+		registry.refresh(ensure_tools_installed)
+	else
+		ensure_tools_installed()
+	end
 end)
 
 for name, config in pairs(servers) do
@@ -115,7 +133,7 @@ vim.api.nvim_create_autocmd("LspAttach", {
 
 		-- Navigation
 		map("n", "K", function()
-			vim.lsp.buf.hover({ max_width = 80, max_height = 20 })
+			vim.lsp.buf.hover({ max_width = 100, max_height = 30 })
 		end, lo("Hover documentation"))
 		map("n", "gd", vim.lsp.buf.definition, lo("Go to definition"))
 		map("n", "gD", vim.lsp.buf.declaration, lo("Go to declaration"))
@@ -123,10 +141,10 @@ vim.api.nvim_create_autocmd("LspAttach", {
 		map("n", "go", vim.lsp.buf.type_definition, lo("Go to type definition"))
 		map("n", "gr", vim.lsp.buf.references, lo("Go to references"))
 		map("n", "gK", function()
-			vim.lsp.buf.signature_help({ max_width = 80, max_height = 20 })
+			vim.lsp.buf.signature_help({ max_width = 100, max_height = 30 })
 		end, lo("Signature help"))
 		map("i", "<C-k>", function()
-			vim.lsp.buf.signature_help({ max_width = 80, max_height = 20 })
+			vim.lsp.buf.signature_help({ max_width = 100, max_height = 30 })
 		end, lo("Signature help"))
 
 		-- Actions
@@ -208,6 +226,8 @@ vim.diagnostic.config({
 		focusable = true,
 		style = "minimal",
 		source = true,
+		max_width = 100,
+		max_height = 30,
 		header = " Diagnostics",
 		prefix = function(diagnostic)
 			local icons = {
@@ -228,16 +248,7 @@ vim.diagnostic.config({
 	},
 })
 
-vim.api.nvim_create_autocmd("CursorHold", {
-	callback = function()
-		vim.diagnostic.open_float({
-			focusable = false,
-			close_events = { "BufLeave", "CursorMoved", "InsertEnter", "FocusLost" },
-			source = true,
-			prefix = " ",
-			scope = "cursor",
-		})
-	end,
-})
+-- Inline diagnostics are rendered by tiny-inline-diagnostic; manual lookup is
+-- still available via <leader>xd, so we don't auto-open a float on CursorHold.
 
 vim.lsp.enable(vim.tbl_keys(servers))

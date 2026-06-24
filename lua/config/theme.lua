@@ -1,17 +1,17 @@
 local M = {}
 
-M.name = "catppuccin"
-M.flavour = "macchiato"
-M.colorscheme = "catppuccin-" .. M.flavour
+M.name = "kanagawa"
+M.variant = "wave"
+M.colorscheme = "kanagawa-" .. M.variant
 
--- Catppuccin Macchiato colors for Ghostty sync.
+-- Kanagawa Wave colors for Ghostty sync.
 M.ghostty = {
-	background = "#24273a",
-	foreground = "#cad3f5",
-	selection_background = "#5b6078",
-	selection_foreground = "#cad3f5",
-	cursor_color = "#f4dbd6",
-	cursor_text = "#24273a",
+	background = "#1F1F28", -- sumiInk3
+	foreground = "#DCD7BA", -- fujiWhite
+	selection_background = "#2D4F67", -- waveBlue2
+	selection_foreground = "#C8C093", -- oldWhite
+	cursor_color = "#C8C093", -- oldWhite
+	cursor_text = "#1F1F28", -- sumiInk3
 }
 
 return M

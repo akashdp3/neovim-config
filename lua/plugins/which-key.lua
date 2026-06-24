@@ -6,7 +6,7 @@ end
 
 which_key.setup({
 	preset = "modern",
-	delay = 300,
+	delay = 200,
 	win = {
 		border = "rounded",
 	},
@@ -19,11 +19,10 @@ which_key.add({
 	{ "<leader>f", group = "Find" },
 	{ "<leader>g", group = "Git" },
 	{ "<leader>h", group = "Git Hunks" },
-	{ "<leader>o", group = "Notes / Lines" },
+	{ "<leader>o", group = "Obsidian" },
 	{ "<leader>s", group = "Session" },
 	{ "<leader>t", group = "Toggle" },
 	{ "<leader>u", group = "UI / Undo" },
-	{ "<leader>e", group = "Explorer" },
 	{ "<leader>w", group = "Window" },
 	{ "<leader>x", group = "Diagnostics / Lint / Exec" },
 })

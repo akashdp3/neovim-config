@@ -37,7 +37,7 @@ telescope.setup({
 	},
 	extensions = {
 		file_browser = {
-			hijack_netrw = true,
+			hijack_netrw = false,
 			grouped = true,
 			previewer = true,
 			initial_mode = "normal",

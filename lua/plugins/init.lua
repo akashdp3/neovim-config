@@ -3,8 +3,9 @@ local function gh(repo)
 end
 
 vim.pack.add({
-	{ src = gh("catppuccin/nvim"), name = "catppuccin" },
+	{ src = gh("rebelot/kanagawa.nvim") },
 	{ src = gh("nvim-mini/mini.nvim") },
+	{ src = gh("folke/snacks.nvim") },
 	{ src = gh("nvim-lua/plenary.nvim") },
 	{ src = gh("lewis6991/gitsigns.nvim") },
 	{ src = gh("folke/which-key.nvim") },
@@ -23,7 +24,6 @@ vim.pack.add({
 	{ src = gh("rcarriga/nvim-dap-ui") },
 	{ src = gh("jay-babu/mason-nvim-dap.nvim") },
 	{ src = gh("mfussenegger/nvim-lint") },
-	{ src = gh("stevearc/oil.nvim") },
 	{ src = gh("MeanderingProgrammer/render-markdown.nvim") },
 	{ src = gh("folke/trouble.nvim") },
 	{ src = gh("sindrets/diffview.nvim") },
@@ -35,12 +35,12 @@ require("plugins.colorscheme")
 require("plugins.gitsigns")
 require("plugins.which-key")
 require("plugins.telescope")
-require("plugins.oil")
 require("plugins.trouble")
 require("plugins.diffview")
 require("plugins.markdown")
 require("plugins.obsidian")
 require("plugins.mini")
+require("plugins.snacks")
 require("plugins.treesitter")
 require("plugins.lsp")
 require("plugins.snippets")
