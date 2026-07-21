@@ -1,48 +1,43 @@
 local theme = require("config.theme")
 
-local ok, kanagawa = pcall(require, "kanagawa")
+local ok, tokyonight = pcall(require, "tokyonight")
 if not ok then
 	return
 end
 
-kanagawa.setup({
-	compile = false,
-	undercurl = true,
-	commentStyle = { italic = true },
-	functionStyle = {},
-	keywordStyle = { italic = true },
-	statementStyle = { bold = true },
-	typeStyle = {},
+tokyonight.setup({
+	style = theme.variant,
+	light_style = "day",
 	transparent = false,
-	dimInactive = false,
-	terminalColors = true,
-	theme = theme.variant,
-	background = {
-		dark = "wave",
-		light = "lotus",
+	terminal_colors = true,
+	styles = {
+		comments = { italic = true },
+		keywords = { italic = true },
+		functions = {},
+		variables = {},
 	},
+	dim_inactive = false,
 })
 
 vim.cmd.colorscheme(theme.colorscheme)
 
 local function apply_cursor_highlights()
-	local ok_colors, colors = pcall(require("kanagawa.colors").setup, { theme = theme.variant })
+	local ok_colors, colors = pcall(require("tokyonight.colors").setup, { style = theme.variant })
 	if not ok_colors then
 		return
 	end
-	local p = colors.palette
 
-	local fg = p.sumiInk3
+	local fg = colors.bg
 	local mode_colors = {
-		CursorNormal = p.crystalBlue, -- navigate / read
-		CursorInsert = p.springGreen, -- write / add text
-		CursorVisual = p.oniViolet, -- select text
-		CursorReplace = p.waveRed, -- overwrite / destructive edit
-		CursorCommand = p.carpYellow, -- command / execute
-		CursorOperator = p.surimiOrange, -- pending action, e.g. d/y/c
-		CursorSelect = p.springViolet2, -- select-mode editing
-		CursorTerminal = p.waveAqua2, -- terminal / shell interaction
-		lCursor = p.springGreen, -- language-mapped insert cursor
+		CursorNormal = colors.blue, -- navigate / read
+		CursorInsert = colors.green, -- write / add text
+		CursorVisual = colors.magenta, -- select text
+		CursorReplace = colors.red, -- overwrite / destructive edit
+		CursorCommand = colors.yellow, -- command / execute
+		CursorOperator = colors.orange, -- pending action, e.g. d/y/c
+		CursorSelect = colors.purple, -- select-mode editing
+		CursorTerminal = colors.cyan, -- terminal / shell interaction
+		lCursor = colors.green, -- language-mapped insert cursor
 	}
 
 	for group, bg in pairs(mode_colors) do

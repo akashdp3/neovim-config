@@ -3,7 +3,7 @@ local function gh(repo)
 end
 
 vim.pack.add({
-	{ src = gh("rebelot/kanagawa.nvim") },
+	{ src = gh("folke/tokyonight.nvim") },
 	{ src = gh("nvim-mini/mini.nvim") },
 	{ src = gh("folke/snacks.nvim") },
 	{ src = gh("nvim-lua/plenary.nvim") },
