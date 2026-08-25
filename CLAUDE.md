@@ -48,11 +48,14 @@ lua/
 
 ## LSP servers managed by Mason
 
-`lua_ls`, `jsonls`, `cssls`, `html`, `ts_ls`, `astro`, `rust_analyzer`, `gopls`
+`lua_ls`, `jsonls`, `cssls`, `html`, `vtsls`, `mdx_analyzer`, `astro`, `rust_analyzer`, `gopls`, `basedpyright`, `ruff`
+
+Python uses two servers: `basedpyright` for types/navigation and `ruff` for lint + quick fixes. `ruff`'s hover and definition providers are disabled on attach so `basedpyright` owns them.
 
 ## Formatters (conform.nvim)
 
 - Lua → `stylua`
 - JS/TS/JSON/HTML/CSS/Astro/Markdown → `prettierd` (fallback: `prettier`)
+- Python → `ruff_organize_imports`, then `ruff_format`
 - Go → `gofmt`
 - Rust → `rustfmt`

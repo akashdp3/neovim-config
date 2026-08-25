@@ -1,43 +1,46 @@
 local theme = require("config.theme")
 
-local ok, tokyonight = pcall(require, "tokyonight")
+local ok, rose_pine = pcall(require, "rose-pine")
 if not ok then
 	return
 end
 
-tokyonight.setup({
-	style = theme.variant,
-	light_style = "day",
-	transparent = false,
-	terminal_colors = true,
-	styles = {
-		comments = { italic = true },
-		keywords = { italic = true },
-		functions = {},
-		variables = {},
+rose_pine.setup({
+	variant = theme.variant,
+	dark_variant = "main",
+	dim_inactive_windows = false,
+	extend_background_behind_borders = true,
+	enable = {
+		terminal = true,
+		legacy_highlights = true,
+		migrations = true,
 	},
-	dim_inactive = false,
+	styles = {
+		bold = true,
+		italic = true,
+		transparency = false,
+	},
 })
 
 vim.cmd.colorscheme(theme.colorscheme)
 
 local function apply_cursor_highlights()
-	local ok_colors, colors = pcall(require("tokyonight.colors").setup, { style = theme.variant })
+	local ok_colors, colors = pcall(require, "rose-pine.palette")
 	if not ok_colors then
 		return
 	end
 
-	local fg = colors.bg
+	local fg = colors.base
 	local mode_colors = {
-		CursorNormal = colors.blue, -- navigate / read
-		CursorInsert = colors.green, -- write / add text
-		CursorVisual = colors.magenta, -- select text
-		CursorReplace = colors.red, -- overwrite / destructive edit
-		CursorCommand = colors.yellow, -- command / execute
-		CursorOperator = colors.orange, -- pending action, e.g. d/y/c
-		CursorSelect = colors.purple, -- select-mode editing
-		CursorTerminal = colors.cyan, -- terminal / shell interaction
-		lCursor = colors.green, -- language-mapped insert cursor
+		CursorNormal = colors.pine, -- navigate / read
+		CursorInsert = colors.leaf, -- write / add text
+		CursorVisual = colors.iris, -- select text
+		CursorReplace = colors.love, -- overwrite / destructive edit
+		CursorCommand = colors.gold, -- command / execute
+		CursorOperator = colors.rose, -- pending action, e.g. d/y/c
+		CursorSelect = colors.subtle, -- select-mode editing
+		CursorTerminal = colors.foam, -- terminal / shell interaction
+		lCursor = colors.leaf, -- language-mapped insert cursor
 	}
 
 	for group, bg in pairs(mode_colors) do
@@ -45,8 +48,21 @@ local function apply_cursor_highlights()
 	end
 end
 
+local function apply_winbar_highlights()
+	local ok_colors, colors = pcall(require, "rose-pine.palette")
+	if not ok_colors then
+		return
+	end
+
+	vim.api.nvim_set_hl(0, "WinbarFilename", { fg = colors.subtle, bg = "NONE" })
+end
+
 apply_cursor_highlights()
+apply_winbar_highlights()
 vim.api.nvim_create_autocmd("ColorScheme", {
 	group = vim.api.nvim_create_augroup("UserCursorModeColors", { clear = true }),
-	callback = apply_cursor_highlights,
+	callback = function()
+		apply_cursor_highlights()
+		apply_winbar_highlights()
+	end,
 })

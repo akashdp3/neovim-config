@@ -1,17 +1,17 @@
 local M = {}
 
-M.name = "tokyonight"
-M.variant = "night"
-M.colorscheme = "tokyonight-" .. M.variant
+M.name = "rose-pine"
+M.variant = "main"
+M.colorscheme = "rose-pine-" .. M.variant
 
--- Tokyonight Night colors for Ghostty sync.
+-- Rose Pine Main colors for Ghostty sync.
 M.ghostty = {
-	background = "#1A1B26", -- bg
-	foreground = "#C0CAF5", -- fg
-	selection_background = "#283457", -- bg_visual
-	selection_foreground = "#C0CAF5", -- fg
-	cursor_color = "#C0CAF5", -- fg
-	cursor_text = "#1A1B26", -- bg
+	background = "#191724", -- base
+	foreground = "#E0DEF4", -- text
+	selection_background = "#403D52", -- highlight_med
+	selection_foreground = "#E0DEF4", -- text
+	cursor_color = "#E0DEF4", -- text
+	cursor_text = "#191724", -- base
 }
 
 return M

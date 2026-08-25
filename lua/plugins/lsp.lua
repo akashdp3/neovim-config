@@ -91,6 +91,32 @@ local servers = {
 	},
 	rust_analyzer = { capabilities = capabilities },
 	gopls = { capabilities = capabilities },
+	basedpyright = {
+		capabilities = capabilities,
+		settings = {
+			basedpyright = {
+				analysis = {
+					autoSearchPaths = true,
+					useLibraryCodeForTypes = true,
+					diagnosticMode = "openFilesOnly",
+					typeCheckingMode = "standard",
+					inlayHints = {
+						variableTypes = true,
+						functionReturnTypes = true,
+						callArgumentNames = true,
+					},
+				},
+			},
+		},
+	},
+	ruff = {
+		capabilities = capabilities,
+		-- basedpyright owns hover/definition; ruff only lints and fixes.
+		on_attach = function(client)
+			client.server_capabilities.hoverProvider = false
+			client.server_capabilities.definitionProvider = false
+		end,
+	},
 }
 
 pcall(function()

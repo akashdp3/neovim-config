@@ -13,6 +13,7 @@ require("conform").setup({
 		astro = { "prettierd", "prettier" },
 		markdown = { "prettierd", "prettier" },
 		mdx = { "prettierd", "prettier" },
+		python = { "ruff_organize_imports", "ruff_format" },
 		go = { "gofmt" },
 		rust = { "rustfmt" },
 	},

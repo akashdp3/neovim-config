@@ -19,6 +19,7 @@ local parsers = {
 	"query",
 	"regex",
 	"rust",
+	"toml",
 	"tsx",
 	"typescript",
 	"vim",

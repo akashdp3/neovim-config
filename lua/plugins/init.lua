@@ -3,7 +3,7 @@ local function gh(repo)
 end
 
 vim.pack.add({
-	{ src = gh("folke/tokyonight.nvim") },
+	{ src = gh("rose-pine/neovim"), name = "rose-pine" },
 	{ src = gh("nvim-mini/mini.nvim") },
 	{ src = gh("folke/snacks.nvim") },
 	{ src = gh("nvim-lua/plenary.nvim") },
@@ -40,6 +40,7 @@ require("plugins.diffview")
 require("plugins.markdown")
 require("plugins.obsidian")
 require("plugins.mini")
+require("plugins.winbar")
 require("plugins.snacks")
 require("plugins.treesitter")
 require("plugins.lsp")
