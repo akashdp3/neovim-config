@@ -1,80 +1,82 @@
-local ok, gitsigns = pcall(require, "gitsigns")
-
-if not ok then
-	return
-end
+local gitsigns = require("gitsigns")
 
 gitsigns.setup({
 	signs = {
-		add = { text = "|" },
-		change = { text = "|" },
-		delete = { text = "|" },
-		topdelete = { text = "|" },
-		changedelete = { text = "|" },
-		untracked = { text = "|" },
+		add = { text = "▎" },
+		change = { text = "▎" },
+		delete = { text = "\u{f0da}" },
+		topdelete = { text = "\u{f0da}" },
+		changedelete = { text = "▎" },
+		untracked = { text = "▎" },
 	},
-	signs_staged_enable = false,
-	word_diff = false,
+	signs_staged = {
+		add = { text = "▎" },
+		change = { text = "▎" },
+		delete = { text = "\u{f0da}" },
+		topdelete = { text = "\u{f0da}" },
+		changedelete = { text = "▎" },
+	},
 	attach_to_untracked = true,
-	current_line_blame = false,
-	current_line_blame_opts = {
-		delay = 250,
-		virt_text_pos = "eol",
-	},
+	current_line_blame_opts = { delay = 250, virt_text_pos = "eol" },
 	current_line_blame_formatter = " <author>, <author_time:%R> · <summary>",
-	preview_config = {
-		border = "rounded",
-		style = "minimal",
-	},
-	on_attach = function(bufnr)
-		local map = vim.keymap.set
-		local opts = { noremap = true, silent = true, buffer = bufnr }
-		local function o(desc, extra)
-			return vim.tbl_extend("force", opts, { desc = desc }, extra or {})
+	on_attach = function(buf)
+		local function map(mode, l, r, desc)
+			vim.keymap.set(mode, l, r, { buffer = buf, desc = desc, silent = true })
 		end
 
-		-- Hunk navigation
+		-- Navigation
 		map("n", "]h", function()
 			if vim.wo.diff then
-				return "]h"
+				vim.cmd.normal({ "]c", bang = true })
+			else
+				gitsigns.nav_hunk("next")
 			end
-			vim.schedule(gitsigns.next_hunk)
-			return "<Ignore>"
-		end, o("Next hunk", { expr = true }))
-
+		end, "Next Hunk")
 		map("n", "[h", function()
 			if vim.wo.diff then
-				return "[h"
+				vim.cmd.normal({ "[c", bang = true })
+			else
+				gitsigns.nav_hunk("prev")
 			end
-			vim.schedule(gitsigns.prev_hunk)
-			return "<Ignore>"
-		end, o("Previous hunk", { expr = true }))
+		end, "Prev Hunk")
+		map("n", "]H", function()
+			gitsigns.nav_hunk("last")
+		end, "Last Hunk")
+		map("n", "[H", function()
+			gitsigns.nav_hunk("first")
+		end, "First Hunk")
+		map({ "o", "x" }, "ih", ":<C-U>Gitsigns select_hunk<CR>", "Select Hunk")
 
-		-- Hunk text object
-		map({ "o", "x" }, "ih", gitsigns.select_hunk, o("Select hunk"))
-
-		-- Stage / reset
-		map("n", "<leader>hs", gitsigns.stage_hunk, o("Stage hunk"))
-		map("n", "<leader>hr", gitsigns.reset_hunk, o("Reset hunk"))
-		map("v", "<leader>hs", function()
-			gitsigns.stage_hunk({ vim.fn.line("."), vim.fn.line("v") })
-		end, o("Stage selected hunk"))
-		map("v", "<leader>hr", function()
-			gitsigns.reset_hunk({ vim.fn.line("."), vim.fn.line("v") })
-		end, o("Reset selected hunk"))
-		map("n", "<leader>hS", gitsigns.stage_buffer, o("Stage buffer"))
-		map("n", "<leader>hR", gitsigns.reset_buffer, o("Reset buffer"))
-		map("n", "<leader>hu", gitsigns.undo_stage_hunk, o("Undo stage hunk"))
-
-		-- Inspect
-		map("n", "<leader>hp", gitsigns.preview_hunk, o("Preview hunk"))
-		map("n", "<leader>hb", function()
-			gitsigns.blame_line({ full = true })
-		end, o("Blame line"))
-		map("n", "<leader>tb", gitsigns.toggle_current_line_blame, o("Toggle line blame"))
-		map("n", "<leader>hd", gitsigns.diffthis, o("Diff this"))
-		map("n", "<leader>hD", function()
-			gitsigns.diffthis("~")
-		end, o("Diff against previous"))
+		-- Hunk actions (both <leader>gh… and the shorter <leader>h… prefixes)
+		for _, prefix in ipairs({ "<leader>gh", "<leader>h" }) do
+			map({ "n", "x" }, prefix .. "s", ":Gitsigns stage_hunk<CR>", "Stage Hunk")
+			map({ "n", "x" }, prefix .. "r", ":Gitsigns reset_hunk<CR>", "Reset Hunk")
+			map("n", prefix .. "S", gitsigns.stage_buffer, "Stage Buffer")
+			map("n", prefix .. "u", gitsigns.undo_stage_hunk, "Undo Stage Hunk")
+			map("n", prefix .. "R", gitsigns.reset_buffer, "Reset Buffer")
+			map("n", prefix .. "b", function()
+				gitsigns.blame_line({ full = true })
+			end, "Blame Line")
+			map("n", prefix .. "d", gitsigns.diffthis, "Diff This")
+			map("n", prefix .. "D", function()
+				gitsigns.diffthis("~")
+			end, "Diff This ~")
+		end
+		map("n", "<leader>ghp", gitsigns.preview_hunk_inline, "Preview Hunk Inline")
+		map("n", "<leader>hp", gitsigns.preview_hunk, "Preview Hunk")
+		map("n", "<leader>ghB", function()
+			gitsigns.blame()
+		end, "Blame Buffer")
+		map("n", "<leader>tb", gitsigns.toggle_current_line_blame, "Toggle Line Blame")
 	end,
 })
+
+Snacks.toggle({
+	name = "Git Signs",
+	get = function()
+		return require("gitsigns.config").config.signcolumn
+	end,
+	set = function(state)
+		gitsigns.toggle_signs(state)
+	end,
+}):map("<leader>uG")

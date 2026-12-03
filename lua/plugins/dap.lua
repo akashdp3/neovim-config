@@ -13,7 +13,7 @@ pcall(function()
 	})
 end)
 
-local ok_dap, dap = pcall(require, "nvim-dap")
+local ok_dap, dap = pcall(require, "dap")
 if not ok_dap then
 	return
 end
@@ -40,7 +40,7 @@ end
 local ok_ui, dapui = pcall(require, "dapui")
 if ok_ui then
 	dapui.setup({
-		icons = { expanded = "", collapsed = "", current_frame = "" },
+		icons = { expanded = "\u{eab4}", collapsed = "\u{eab6}", current_frame = "\u{eab6}" },
 		mappings = {
 			expand = { "<CR>", "<2-LeftMouse>" },
 			open = "o",
@@ -90,10 +90,10 @@ vim.fn.sign_define("DapBreakpoint", { text = "●", texthl = "DiagnosticSignErro
 vim.fn.sign_define("DapBreakpointCondition", { text = "◆", texthl = "DiagnosticSignWarn", linehl = "", numhl = "" })
 vim.fn.sign_define("DapBreakpointRejected", { text = "○", texthl = "DiagnosticSignHint", linehl = "", numhl = "" })
 vim.fn.sign_define("DapLogPoint", { text = "◉", texthl = "DiagnosticSignInfo", linehl = "", numhl = "" })
-vim.fn.sign_define("DapStopped", { text = "", texthl = "DiagnosticSignWarn", linehl = "DapStoppedLine", numhl = "" })
+vim.fn.sign_define("DapStopped", { text = "\u{f0055} ", texthl = "DiagnosticSignWarn", linehl = "DapStoppedLine", numhl = "" })
 
 -- ── Virtual text ──────────────────────────────────────────────────────────────
-require("dap.ext.virt_text").setup({ commented = true })
+require("nvim-dap-virtual-text").setup({ commented = true })
 
 -- ── Keymaps ───────────────────────────────────────────────────────────────────
 map("n", "<leader>dc", dap.continue, o("DAP: Continue / Start"))

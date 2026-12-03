@@ -4,58 +4,75 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-This is a Neovim configuration using **Neovim 0.12's native `vim.pack`** plugin manager (no lazy.nvim or packer). All plugins are declared in `lua/plugins/init.lua` via `vim.pack.add({...})` and loaded eagerly on startup.
+Neovim configuration for **Neovim 0.12+** using the native **`vim.pack`** plugin manager (no lazy.nvim, no LazyVim). All plugins are declared in `lua/plugins/init.lua` and loaded eagerly on startup. It reproduces what a previous LazyVim setup provided (snacks, noice, lualine, blink.cmp, language extras, etc.) as plain modules.
 
 ## Architecture
 
 ```
-init.lua                   # Entry point: loads config then plugins
+init.lua                   # config → plugins → config.mappings (personal keymaps last, so they win)
 lua/
   config/
-    init.lua               # Sets mapleader/maplocalleader, requires the rest
+    init.lua               # mapleader (space) / maplocalleader (\), requires the rest
     options.lua            # vim.opt settings
-    mappings.lua           # All keymaps (general, LSP-independent)
-    commands.lua           # User commands (:Format, :FormatToggle, :LspRestartAll, etc.)
+    autocmds.lua           # general autocmds, per-mode cursor colors, TS 4-space indent
+    commands.lua           # :Format*, :Lint*, :Session*, :PackUpdate, :PackClean, reports
+    mappings.lua           # general keymaps (ex-LazyVim defaults) + personal keymaps
+    appearance.lua         # :Theme / :Font — syncs colorscheme + font to Ghostty, Kitty, tmux
+    tmux.lua               # <C-h/j/k/l> across Neovim splits and tmux panes
+    util.lua               # icons, project root detection, LSP action helpers
   plugins/
-    init.lua               # vim.pack.add() declarations + require() for each plugin module
-    lsp.lua                # LSP server configs, LspAttach keymaps, diagnostic config
-    conform.lua            # Formatter config (format-on-save)
-    blink.lua              # Completion (blink.cmp)
-    telescope.lua          # Fuzzy finder + file browser keymaps
-    treesitter.lua         # Syntax / parser config
-    colorscheme.lua        # rose-pine theme
-    gitsigns.lua           # Git decorations
-    mini.lua               # mini.nvim modules
-    which-key.lua          # Key hint popup
-    obsidian.lua           # Obsidian.nvim for note-taking
-    diagnostics-ui.lua     # tiny-inline-diagnostic
+    init.lua               # vim.pack.add() list, PackChanged build hooks, require order
+    snacks.lua             # snacks.nvim (dashboard, picker, explorer, notifier, terminal…) + picker keymaps
+    colorscheme.lua        # theme plugin setup; loads the saved :Theme
+    ui.lua                 # mini.icons, noice, lualine
+    which-key.lua          # key hints + groups
+    mini.lua               # mini.ai, mini.pairs, mini.surround (gs…), mini.hipatterns, mini.sessions
+    editor.lua             # flash, grug-far, todo-comments, persistence, ts-comments
+    telescope.lua          # telescope + file browser (<leader>f…)
+    trouble.lua            # trouble.nvim
+    gitsigns.lua, diffview.lua
+    treesitter.lua         # nvim-treesitter (main), textobject motions, autotag
+    lsp.lua                # diagnostics config, servers, Mason, LSP keymaps
+    blink.lua              # completion (blink.cmp) + lazydev
+    conform.lua            # formatters + format-on-save (returns M.format / M.enabled)
+    lint.lua               # nvim-lint
+    lang.lua               # rustaceanvim, crates, clangd_extensions, venv-selector, dadbod, markdown-preview
+    markdown.lua           # render-markdown
+    obsidian.lua           # obsidian.nvim (only if ~/Code/notes exists)
+    dap.lua                # nvim-dap + dap-ui + virtual text
+    winbar.lua             # filename in the top-right of each window
 ```
 
 ## Key conventions
 
-- **Adding a plugin**: add a `{ src = gh("owner/repo") }` entry in `lua/plugins/init.lua`, then `require("plugins.mymodule")` at the bottom of that file, and create `lua/plugins/mymodule.lua`.
-- **Keymap helper**: `mappings.lua` uses a local `o(desc, extra)` helper that merges `noremap = true, silent = true` with a description. LSP keymaps use a similar `lo(desc)` helper scoped to the attached buffer inside the `LspAttach` autocmd.
-- **LSP**: servers are declared in the `servers` table in `lua/plugins/lsp.lua`. Mason auto-installs them (`ensure_installed`). Each server entry passes `blink.cmp` capabilities. Enable/disable via `vim.lsp.enable()` at the bottom of that file.
-- **Formatting**: conform.nvim formats on save unless `vim.g.disable_autoformat` or `vim.b.disable_autoformat` is set. Toggle per-buffer with `<leader>tf` / `:FormatToggle`; globally with `:FormatToggleGlobal`.
-- **Folding**: defaults to `foldmethod=indent`; switches to LSP expr folding (`vim.lsp.foldexpr()`) on `LspAttach` when the server supports `textDocument/foldingRange`.
+- **Adding a plugin**: add `{ src = gh("owner/repo") }` to the `vim.pack.add` list in `lua/plugins/init.lua`, create/extend a module in `lua/plugins/`, and `require` it at the bottom of `init.lua`. Build steps go in the `PackChanged` autocmd at the top of that file. `nvim-pack-lock.json` is the lockfile — commit it.
+- **Updating / cleaning plugins**: `:PackUpdate` (review, then `:write` to confirm), `:PackClean` removes installed plugins no longer listed.
+- **Keymaps**: personal keymaps live in `lua/config/mappings.lua`, which loads after every plugin so it overrides plugin defaults. LSP keymaps are buffer-local, set with `Snacks.keymap.set(..., { lsp = { method = … } })` in `lua/plugins/lsp.lua`, so they only exist when the server supports the method.
+- **LSP**: servers are the `servers` table in `lua/plugins/lsp.lua` (configured with `vim.lsp.config`, enabled with `vim.lsp.enable`). Mason installs them plus the `tools` list. Rust is handled by rustaceanvim (`lang.lua`), not `rust_analyzer`.
+- **Formatting**: conform.nvim on save when `vim.g.autoformat` is true; `vim.b.autoformat` overrides per buffer. Toggles: `<leader>uf` / `<leader>tf` / `:FormatToggle` (buffer), `:FormatToggleGlobal`. ESLint "fix all" runs first when the eslint server is attached.
+- **Folding**: indent by default; treesitter folds per filetype; LSP `foldexpr` once a server with `foldingRange` attaches.
+- **Icons**: write Nerd Font glyphs as Lua escapes (`"\u{f057}"`), not literal characters — private-use glyphs are easily lost by editors/tools.
 
 ## Reloading / testing changes
 
 - `<leader><leader>x` — source the current file (`:luafile %`)
 - `<leader>x` — execute current line as Lua
 - `<leader><leader>r` — restart Neovim (`:restart`)
-- `:LspRestartAll` — stop all LSP clients and re-open the buffer
+- `:LspRestartAll`, `:LspInfoAll`, `:FormatInfo`, `:ConfigHealth`
+- Headless smoke test: `nvim --headless +qa` must print nothing.
 
-## LSP servers managed by Mason
+## Language servers (Mason)
 
-`lua_ls`, `jsonls`, `cssls`, `html`, `vtsls`, `mdx_analyzer`, `astro`, `rust_analyzer`, `gopls`, `basedpyright`, `ruff`
+`lua_ls`, `vtsls` (+ Vue plugin), `vue_ls`, `eslint`, `tailwindcss`, `jsonls`, `yamlls` (SchemaStore), `cssls`, `html`, `mdx_analyzer`, `astro`, `taplo`, `marksman`, `dockerls`, `docker_compose_language_service`, `gopls`, `pyright`, `ruff`, `clangd`; rust-analyzer via rustaceanvim.
 
-Python uses two servers: `basedpyright` for types/navigation and `ruff` for lint + quick fixes. `ruff`'s hover and definition providers are disabled on attach so `basedpyright` owns them.
+Python: `pyright` for types/navigation, `ruff` for lint + fixes (its hover/definition are disabled).
 
 ## Formatters (conform.nvim)
 
-- Lua → `stylua`
-- JS/TS/JSON/HTML/CSS/Astro/Markdown → `prettierd` (fallback: `prettier`)
-- Python → `ruff_organize_imports`, then `ruff_format`
-- Go → `gofmt`
-- Rust → `rustfmt`
+- Lua → `stylua`; sh → `shfmt`; fish → `fish_indent`
+- JS/TS/JSON/CSS/HTML/YAML/Vue/Markdown/MDX/Astro → `prettier` (TS/TSX default to 4-space unless the project config says otherwise)
+- Markdown/MDX also → `markdownlint-cli2` (only when it reports issues), `markdown-toc` (only with a `<!-- toc -->` marker)
+- Python → `ruff_organize_imports`, `ruff_format`
+- Go → `goimports`, `gofumpt`
+- SQL → `sqlfluff`
+- Rust, C/C++ and anything else → LSP formatting fallback

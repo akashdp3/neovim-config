@@ -1,76 +1,64 @@
-local function toggle_buffer_autoformat()
-	vim.b.disable_autoformat = not vim.b.disable_autoformat
-	vim.notify(
-		vim.b.disable_autoformat and "Autoformat disabled for buffer" or "Autoformat enabled for buffer",
-		vim.log.levels.INFO
-	)
+local command = vim.api.nvim_create_user_command
+
+-- ── Formatting ────────────────────────────────────────────────────────────────
+-- vim.g.autoformat is the global switch; vim.b.autoformat (when set) overrides
+-- it for one buffer. Used by the format-on-save hook in plugins/conform.lua.
+
+local function notify_toggle(what, enabled)
+	vim.notify(what .. (enabled and " enabled" or " disabled"), vim.log.levels.INFO)
 end
 
-local function toggle_global_autoformat()
-	vim.g.disable_autoformat = not vim.g.disable_autoformat
-	vim.notify(
-		vim.g.disable_autoformat and "Autoformat disabled globally" or "Autoformat enabled globally",
-		vim.log.levels.INFO
-	)
-end
-
-local function toggle_virtual_text()
-	local config = vim.diagnostic.config()
-	local enabled = config.virtual_text ~= false
-	vim.diagnostic.config({ virtual_text = not enabled })
-	vim.notify(
-		enabled and "Diagnostic virtual text disabled" or "Diagnostic virtual text enabled",
-		vim.log.levels.INFO
-	)
-end
-
-local function toggle_inlay_hints()
-	local bufnr = vim.api.nvim_get_current_buf()
-	local enabled = vim.lsp.inlay_hint.is_enabled({ bufnr = bufnr })
-	vim.lsp.inlay_hint.enable(not enabled, { bufnr = bufnr })
-	vim.notify(
-		enabled and "Inlay hints disabled" or "Inlay hints enabled",
-		vim.log.levels.INFO
-	)
-end
-
-vim.api.nvim_create_user_command("Format", function()
-	require("conform").format({ async = true, lsp_format = "fallback" })
+command("Format", function()
+	require("plugins.conform").format({ force = true })
 end, { desc = "Format current buffer" })
 
-vim.api.nvim_create_user_command("FormatToggle", toggle_buffer_autoformat, {
-	desc = "Toggle autoformat for current buffer",
-})
+command("FormatToggle", function()
+	local enabled = require("plugins.conform").enabled()
+	vim.b.autoformat = not enabled
+	notify_toggle("Autoformat (buffer)", not enabled)
+end, { desc = "Toggle autoformat for current buffer" })
 
-vim.api.nvim_create_user_command("FormatToggleGlobal", toggle_global_autoformat, {
-	desc = "Toggle autoformat globally",
-})
+command("FormatToggleGlobal", function()
+	vim.g.autoformat = not vim.g.autoformat
+	vim.b.autoformat = nil
+	notify_toggle("Autoformat (global)", vim.g.autoformat)
+end, { desc = "Toggle autoformat globally" })
 
-vim.api.nvim_create_user_command("DiagnosticsToggleVirtualText", toggle_virtual_text, {
-	desc = "Toggle diagnostic virtual text",
-})
+-- ── Diagnostics / LSP ─────────────────────────────────────────────────────────
 
-vim.api.nvim_create_user_command("InlayHintsToggle", toggle_inlay_hints, {
-	desc = "Toggle inlay hints for current buffer",
-})
+command("DiagnosticsToggleVirtualText", function()
+	local enabled = vim.diagnostic.config().virtual_text ~= false
+	vim.diagnostic.config({ virtual_text = not enabled and require("plugins.lsp").virtual_text or false })
+	notify_toggle("Diagnostic virtual text", not enabled)
+end, { desc = "Toggle diagnostic virtual text" })
 
-vim.api.nvim_create_user_command("NotifyHistory", function()
-	require("mini.notify").show_history()
-end, { desc = "Show notification history" })
+command("InlayHintsToggle", function()
+	local enabled = vim.lsp.inlay_hint.is_enabled({ bufnr = 0 })
+	vim.lsp.inlay_hint.enable(not enabled, { bufnr = 0 })
+	notify_toggle("Inlay hints", not enabled)
+end, { desc = "Toggle inlay hints for current buffer" })
 
-vim.api.nvim_create_user_command("LspRestartAll", function()
+command("LspRestartAll", function()
 	vim.lsp.stop_client(vim.lsp.get_clients())
 	vim.cmd("edit")
 end, { desc = "Restart all LSP clients for current session" })
 
-vim.api.nvim_create_user_command("DapClearBreakpoints", function()
-	require("nvim-dap").clear_breakpoints()
+command("NotifyHistory", function()
+	Snacks.picker.notifications()
+end, { desc = "Show notification history" })
+
+-- ── DAP ───────────────────────────────────────────────────────────────────────
+
+command("DapClearBreakpoints", function()
+	require("dap").clear_breakpoints()
 	vim.notify("All breakpoints cleared", vim.log.levels.INFO)
 end, { desc = "Clear all DAP breakpoints" })
 
-vim.api.nvim_create_user_command("DapUIToggle", function()
+command("DapUIToggle", function()
 	require("dapui").toggle()
 end, { desc = "Toggle DAP UI" })
+
+-- ── Reports ───────────────────────────────────────────────────────────────────
 
 local function scratch_report(title, lines)
 	local buf = vim.api.nvim_create_buf(false, true)
@@ -84,84 +72,78 @@ local function scratch_report(title, lines)
 	vim.api.nvim_win_set_buf(0, buf)
 end
 
-vim.api.nvim_create_user_command("ThemeInfo", function()
-	local theme = require("config.theme")
-	scratch_report("ThemeInfo", {
-		"# Theme",
-		"",
-		"- Neovim: `" .. (vim.g.colors_name or "unknown") .. "`",
-		"- Configured: `" .. theme.colorscheme .. "`",
-		"- Ghostty background: `" .. theme.ghostty.background .. "`",
-		"- Ghostty foreground: `" .. theme.ghostty.foreground .. "`",
-	})
-end, { desc = "Show theme sync information" })
-
-vim.api.nvim_create_user_command("LspInfoAll", function()
+command("LspInfoAll", function()
 	local lines = { "# LSP clients", "" }
 	local clients = vim.lsp.get_clients({ bufnr = 0 })
 	if #clients == 0 then
 		lines[#lines + 1] = "No LSP clients attached to current buffer."
-	else
-		for _, client in ipairs(clients) do
-			lines[#lines + 1] = "- `" .. client.name .. "` root: `" .. (client.config.root_dir or "") .. "`"
-		end
+	end
+	for _, client in ipairs(clients) do
+		lines[#lines + 1] = "- `" .. client.name .. "` root: `" .. (client.root_dir or "") .. "`"
 	end
 	scratch_report("LspInfoAll", lines)
 end, { desc = "Show all LSP clients for current buffer" })
 
-vim.api.nvim_create_user_command("FormatInfo", function()
-	local ok, conform = pcall(require, "conform")
+command("FormatInfo", function()
 	local lines = { "# Format", "" }
-	if ok then
-		local formatters = conform.list_formatters(0)
-		for _, formatter in ipairs(formatters) do
-			lines[#lines + 1] = "- `" .. formatter.name .. "`" .. (formatter.available and "" or " (missing)")
-		end
-	else
-		lines[#lines + 1] = "conform.nvim is not available."
+	for _, formatter in ipairs(require("conform").list_formatters(0)) do
+		lines[#lines + 1] = "- `" .. formatter.name .. "`" .. (formatter.available and "" or " (missing)")
 	end
+	lines[#lines + 1] = ""
+	lines[#lines + 1] = "- autoformat: `" .. (require("plugins.conform").enabled() and "enabled" or "disabled") .. "`"
 	scratch_report("FormatInfo", lines)
 end, { desc = "Show formatter information" })
 
-vim.api.nvim_create_user_command("ConfigHealth", function()
-	local lines = {
+command("ConfigHealth", function()
+	scratch_report("ConfigHealth", {
 		"# Config health",
 		"",
 		"- colorscheme: `" .. (vim.g.colors_name or "unknown") .. "`",
-		"- autoformat: `" .. (vim.g.disable_autoformat and "disabled" or "enabled") .. "`",
-		"- lint: `" .. (vim.g.disable_lint and "disabled" or "enabled") .. "`",
+		"- autoformat: `" .. (require("plugins.conform").enabled() and "enabled" or "disabled") .. "`",
+		"- lint: `" .. ((vim.g.disable_lint or vim.b.disable_lint) and "disabled" or "enabled") .. "`",
 		"- cwd: `" .. vim.uv.cwd() .. "`",
+		"- root: `" .. require("config.util").root() .. "`",
 		"- filetype: `" .. vim.bo.filetype .. "`",
 		"- LSP clients: `" .. #vim.lsp.get_clients({ bufnr = 0 }) .. "`",
-	}
-	scratch_report("ConfigHealth", lines)
+	})
 end, { desc = "Show config health summary" })
 
-vim.api.nvim_create_user_command("SessionSave", function(opts)
+-- ── Sessions (mini.sessions; persistence.nvim also auto-saves, see <leader>q*) ─
+
+command("SessionSave", function(opts)
 	local name = opts.args ~= "" and opts.args or vim.fn.fnamemodify(vim.uv.cwd(), ":t")
 	require("mini.sessions").write(name, { force = true })
 	vim.notify("Session saved: " .. name, vim.log.levels.INFO)
-end, { nargs = "?", desc = "Save a mini.sessions session" })
+end, { nargs = "?", desc = "Save a named session" })
 
-local function complete_sessions()
-	local dir = vim.fn.stdpath("state") .. "/sessions"
-	local sessions = {}
-	local fs = vim.uv.fs_scandir(dir)
-	if not fs then
-		return sessions
-	end
-	while true do
-		local name, type = vim.uv.fs_scandir_next(fs)
-		if not name then
-			break
-		end
-		if type == "file" then
-			sessions[#sessions + 1] = name
-		end
-	end
-	return sessions
-end
-
-vim.api.nvim_create_user_command("SessionLoad", function(opts)
+command("SessionLoad", function(opts)
 	require("mini.sessions").read(opts.args)
-end, { nargs = 1, complete = complete_sessions, desc = "Load a mini.sessions session" })
+end, {
+	nargs = 1,
+	desc = "Load a named session",
+	complete = function()
+		return vim.tbl_keys(require("mini.sessions").detected)
+	end,
+})
+
+-- ── Plugins ───────────────────────────────────────────────────────────────────
+
+command("PackUpdate", function()
+	vim.pack.update()
+end, { desc = "Update plugins (vim.pack)" })
+
+command("PackClean", function()
+	local unused = vim.iter(vim.pack.get())
+		:filter(function(p)
+			return not p.active
+		end)
+		:map(function(p)
+			return p.spec.name
+		end)
+		:totable()
+	if #unused == 0 then
+		return vim.notify("No unused plugins", vim.log.levels.INFO)
+	end
+	vim.pack.del(unused)
+	vim.notify("Removed: " .. table.concat(unused, ", "), vim.log.levels.INFO)
+end, { desc = "Delete installed plugins that are no longer in the config" })

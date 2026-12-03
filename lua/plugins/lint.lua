@@ -1,45 +1,36 @@
-local ok, lint = pcall(require, "lint")
-if not ok then
-	return
-end
+local lint = require("lint")
 
+-- JS/TS linting comes from the eslint language server (plugins/lsp.lua).
+local sql = { "sqlfluff" }
 lint.linters_by_ft = {
-	javascript = { "eslint_d" },
-	javascriptreact = { "eslint_d" },
-	typescript = { "eslint_d" },
-	typescriptreact = { "eslint_d" },
-	-- markdown = { "markdownlint" },
-	-- mdx = { "markdownlint" },
+	fish = { "fish" },
 	sh = { "shellcheck" },
 	bash = { "shellcheck" },
 	zsh = { "shellcheck" },
 	go = { "golangcilint" },
+	dockerfile = { "hadolint" },
+	markdown = { "markdownlint-cli2" },
+	sql = sql,
+	mysql = sql,
+	plsql = sql,
 }
 
-local missing_linters = {}
-
-local function linter_is_available(name)
+local warned = {}
+local function available(name)
 	local linter = lint.linters[name]
+	if type(linter) == "function" then
+		linter = linter()
+	end
 	if not linter then
 		return false
 	end
-
 	local cmd = linter.cmd
-	if type(cmd) == "function" then
+	if type(cmd) == "function" or (type(cmd) == "string" and vim.fn.executable(cmd) == 1) then
 		return true
 	end
-
-	if type(cmd) == "string" and vim.fn.executable(cmd) == 1 then
-		return true
-	end
-
-	if not missing_linters[name] then
-		missing_linters[name] = true
-		vim.notify(
-			string.format("Skipping %s: executable not found", name),
-			vim.log.levels.WARN,
-			{ title = "nvim-lint" }
-		)
+	if not warned[name] then
+		warned[name] = true
+		vim.notify(("Skipping %s: executable not found"):format(name), vim.log.levels.WARN, { title = "nvim-lint" })
 	end
 	return false
 end
@@ -48,28 +39,22 @@ local function try_lint()
 	if vim.b.disable_lint or vim.g.disable_lint then
 		return
 	end
-
-	local linters = lint.linters_by_ft[vim.bo.filetype]
-	if not linters then
-		return
+	local names = vim.tbl_filter(available, lint._resolve_linter_by_ft(vim.bo.filetype))
+	if #names > 0 then
+		lint.try_lint(names)
 	end
-
-	local available = vim.tbl_filter(linter_is_available, linters)
-	if #available == 0 then
-		return
-	end
-
-	lint.try_lint(available)
 end
 
-vim.api.nvim_create_autocmd({ "BufEnter", "BufWritePost", "InsertLeave" }, {
-	group = vim.api.nvim_create_augroup("UserLint", { clear = true }),
-	callback = try_lint,
+local timer = assert(vim.uv.new_timer())
+vim.api.nvim_create_autocmd({ "BufWritePost", "BufReadPost", "InsertLeave" }, {
+	group = vim.api.nvim_create_augroup("user_lint", { clear = true }),
+	callback = function()
+		-- debounce
+		timer:start(100, 0, vim.schedule_wrap(try_lint))
+	end,
 })
 
-vim.api.nvim_create_user_command("Lint", function()
-	lint.try_lint()
-end, { desc = "Lint current buffer" })
+vim.api.nvim_create_user_command("Lint", try_lint, { desc = "Lint current buffer" })
 
 vim.api.nvim_create_user_command("LintToggle", function()
 	vim.b.disable_lint = not vim.b.disable_lint
