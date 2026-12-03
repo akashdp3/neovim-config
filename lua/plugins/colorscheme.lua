@@ -9,10 +9,9 @@ require("rose-pine").setup({
 	styles = { bold = true, italic = true, transparency = false },
 })
 require("catppuccin").setup({ integrations = { blink_cmp = true } })
-require("gruvbox").setup({})
-require("kanagawa").setup({})
-require("everforest").setup({})
-require("onedark").setup({ style = "dark" })
+-- Variants are picked by colorscheme name (monokai-pro-octagon, …)
+require("monokai-pro").setup({})
+require("night-owl").setup({})
 
 local appearance = require("config.appearance")
 appearance.setup() -- :Theme / :Font / :ThemeInfo

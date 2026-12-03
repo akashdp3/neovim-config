@@ -27,15 +27,8 @@ vim.pack.add({
 	-- Colorschemes (switch with :Theme)
 	{ src = gh("rose-pine/neovim"), name = "rose-pine" },
 	{ src = gh("catppuccin/nvim"), name = "catppuccin" },
-	{ src = gh("folke/tokyonight.nvim") },
-	{ src = gh("ellisonleao/gruvbox.nvim") },
-	{ src = gh("rebelot/kanagawa.nvim") },
-	{ src = gh("EdenEast/nightfox.nvim") },
-	{ src = gh("neanias/everforest-nvim") },
-	{ src = gh("Mofiqul/dracula.nvim") },
-	{ src = gh("navarasu/onedark.nvim") },
-	{ src = gh("gbprod/nord.nvim") },
-	{ src = gh("projekt0n/github-nvim-theme"), name = "github-theme" },
+	{ src = gh("loctvl842/monokai-pro.nvim") },
+	{ src = gh("oxfist/night-owl.nvim") },
 
 	-- Libraries
 	{ src = gh("nvim-lua/plenary.nvim") },

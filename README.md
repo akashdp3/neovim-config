@@ -21,7 +21,7 @@ Needs: Neovim ≥ 0.12, git, a Nerd Font, `rg`, `fd`, `lazygit`, the `tree-sitte
 - **Editing**: flash, mini.ai / pairs / surround (`gs…`), treesitter textobject motions, grug-far search & replace, todo-comments, trouble.
 - **Git**: gitsigns, diffview, lazygit (floating terminal).
 - **Debugging**: nvim-dap + dap-ui (js, chrome, delve, codelldb via Mason).
-- **Appearance sync**: `:Theme` / `:Font` switch the colorscheme and font in Neovim, Ghostty, Kitty and tmux together.
+- **Appearance sync**: `:Theme` / `:Font` switch (rose-pine, catppuccin, Monokai Pro, Night Owl) the colorscheme and font in Neovim, Ghostty, Kitty and tmux together.
 
 ## Keys
 

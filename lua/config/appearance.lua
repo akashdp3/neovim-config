@@ -20,30 +20,14 @@ M.themes = {
   { name = "catppuccin-macchiato", nvim = "catppuccin-macchiato", ghostty = "Catppuccin Macchiato" },
   { name = "catppuccin-frappe", nvim = "catppuccin-frappe", ghostty = "Catppuccin Frappe" },
   { name = "catppuccin-latte", nvim = "catppuccin-latte", ghostty = "Catppuccin Latte" },
-  { name = "tokyonight-night", nvim = "tokyonight-night", ghostty = "TokyoNight Night" },
-  { name = "tokyonight-storm", nvim = "tokyonight-storm", ghostty = "TokyoNight Storm" },
-  { name = "tokyonight-moon", nvim = "tokyonight-moon", ghostty = "TokyoNight Moon" },
-  { name = "tokyonight-day", nvim = "tokyonight-day", ghostty = "TokyoNight Day" },
-  { name = "gruvbox-dark", nvim = "gruvbox", background = "dark", ghostty = "Gruvbox Dark" },
-  { name = "gruvbox-light", nvim = "gruvbox", background = "light", ghostty = "Gruvbox Light" },
-  { name = "kanagawa-wave", nvim = "kanagawa-wave", ghostty = "Kanagawa Wave" },
-  { name = "kanagawa-dragon", nvim = "kanagawa-dragon", ghostty = "Kanagawa Dragon" },
-  { name = "kanagawa-lotus", nvim = "kanagawa-lotus", ghostty = "Kanagawa Lotus" },
-  { name = "nightfox", nvim = "nightfox", ghostty = "Nightfox" },
-  { name = "carbonfox", nvim = "carbonfox", ghostty = "Carbonfox" },
-  { name = "duskfox", nvim = "duskfox", ghostty = "Duskfox" },
-  { name = "nordfox", nvim = "nordfox", ghostty = "Nordfox" },
-  { name = "terafox", nvim = "terafox", ghostty = "Terafox" },
-  { name = "dawnfox", nvim = "dawnfox", ghostty = "Dawnfox" },
-  { name = "dayfox", nvim = "dayfox", ghostty = "Dayfox" },
-  { name = "everforest-dark", nvim = "everforest", background = "dark", ghostty = "Everforest Dark Med" },
-  { name = "everforest-light", nvim = "everforest", background = "light", ghostty = "Everforest Light Med" },
-  { name = "dracula", nvim = "dracula", ghostty = "Dracula" },
-  { name = "onedark", nvim = "onedark", ghostty = "Atom One Dark" },
-  { name = "nord", nvim = "nord", ghostty = "Nord" },
-  { name = "github-dark", nvim = "github_dark_default", ghostty = "GitHub Dark Default" },
-  { name = "github-dark-dimmed", nvim = "github_dark_dimmed", ghostty = "GitHub Dark Dimmed" },
-  { name = "github-light", nvim = "github_light_default", ghostty = "GitHub Light Default" },
+  { name = "monokai-pro", nvim = "monokai-pro", ghostty = "Monokai Pro" },
+  { name = "monokai-pro-octagon", nvim = "monokai-pro-octagon", ghostty = "Monokai Pro Octagon" },
+  { name = "monokai-pro-machine", nvim = "monokai-pro-machine", ghostty = "Monokai Pro Machine" },
+  { name = "monokai-pro-ristretto", nvim = "monokai-pro-ristretto", ghostty = "Monokai Pro Ristretto" },
+  { name = "monokai-pro-spectrum", nvim = "monokai-pro-spectrum", ghostty = "Monokai Pro Spectrum" },
+  { name = "monokai-pro-classic", nvim = "monokai-pro-classic", ghostty = "Monokai Classic" },
+  { name = "monokai-pro-light", nvim = "monokai-pro-light", ghostty = "Monokai Pro Light" },
+  { name = "night-owl", nvim = "night-owl", ghostty = "Night Owl" },
 }
 
 -- Light variants; every other entry above is dark. Setting `background`
@@ -51,11 +35,7 @@ M.themes = {
 local light = {
   ["rose-pine-dawn"] = true,
   ["catppuccin-latte"] = true,
-  ["tokyonight-day"] = true,
-  ["kanagawa-lotus"] = true,
-  dawnfox = true,
-  dayfox = true,
-  ["github-light"] = true,
+  ["monokai-pro-light"] = true,
 }
 for _, t in ipairs(M.themes) do
   t.background = t.background or (light[t.name] and "light" or "dark")
@@ -66,10 +46,6 @@ local aliases = {
   ["rose-pine"] = true,
   catppuccin = true,
   ["catppuccin-nvim"] = true,
-  tokyonight = true,
-  kanagawa = true,
-  github_dark = true,
-  github_light = true,
 }
 
 local fallback_fonts = {
@@ -144,6 +120,8 @@ function M.use(theme)
     vim.o.background = theme.background
   end
   vim.cmd.colorscheme(theme.nvim)
+  -- Some themes report a shared or stale name (monokai-pro variants, night-owl)
+  vim.g.colors_name = theme.nvim
 end
 
 --- Loads the saved theme at startup (plugins/colorscheme.lua).
