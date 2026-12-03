@@ -10,8 +10,7 @@
 -- then reloads via SIGUSR1.
 local M = {}
 
--- Themes with a matching Ghostty theme. Other installed colorschemes are
--- appended by M.list() and leave Ghostty on its last synced theme.
+-- The only themes :Theme offers; each maps to a matching Ghostty theme.
 M.themes = {
   { name = "rose-pine", nvim = "rose-pine-main", ghostty = "Rose Pine" },
   { name = "rose-pine-moon", nvim = "rose-pine-moon", ghostty = "Rose Pine Moon" },
@@ -41,13 +40,6 @@ for _, t in ipairs(M.themes) do
   t.background = t.background or (light[t.name] and "light" or "dark")
 end
 
--- Colorscheme names that just alias an entry above.
-local aliases = {
-  ["rose-pine"] = true,
-  catppuccin = true,
-  ["catppuccin-nvim"] = true,
-}
-
 local fallback_fonts = {
   "JetBrainsMono Nerd Font Mono",
   "JetBrainsMonoNL Nerd Font Mono",
@@ -66,20 +58,9 @@ local tmux_file = config_home .. "/tmux/theme.conf"
 
 local state
 
---- M.themes plus every other installed colorscheme (built-ins included).
+--- The themes offered by :Theme (only the curated list above).
 function M.list()
-  local list = vim.list_extend({}, M.themes)
-  local known = {}
-  for _, t in ipairs(M.themes) do
-    known[t.nvim] = true
-  end
-  for _, name in ipairs(vim.fn.getcompletion("", "color")) do
-    if not known[name] and not aliases[name] then
-      known[name] = true
-      table.insert(list, { name = name, nvim = name })
-    end
-  end
-  return list
+  return M.themes
 end
 
 local function find_theme(name)
