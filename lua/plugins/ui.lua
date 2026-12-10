@@ -213,6 +213,9 @@ require("lualine").setup({
 			function()
 				return "\u{f43a} " .. os.date("%R")
 			end,
+			function()
+				return "\u{f073} " .. os.date("%Y-%m-%d")
+			end,
 		},
 	},
 	extensions = { "fzf" },
