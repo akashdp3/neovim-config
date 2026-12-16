@@ -27,6 +27,10 @@ M.themes = {
   { name = "monokai-pro-classic", nvim = "monokai-pro-classic", ghostty = "Monokai Classic" },
   { name = "monokai-pro-light", nvim = "monokai-pro-light", ghostty = "Monokai Pro Light" },
   { name = "night-owl", nvim = "night-owl", ghostty = "Night Owl" },
+  { name = "tokyonight-night", nvim = "tokyonight-night", ghostty = "TokyoNight Night" },
+  { name = "tokyonight-storm", nvim = "tokyonight-storm", ghostty = "TokyoNight Storm" },
+  { name = "tokyonight-moon", nvim = "tokyonight-moon", ghostty = "TokyoNight Moon" },
+  { name = "tokyonight-day", nvim = "tokyonight-day", ghostty = "TokyoNight Day" },
 }
 
 -- Light variants; every other entry above is dark. Setting `background`
@@ -35,6 +39,7 @@ local light = {
   ["rose-pine-dawn"] = true,
   ["catppuccin-latte"] = true,
   ["monokai-pro-light"] = true,
+  ["tokyonight-day"] = true,
 }
 for _, t in ipairs(M.themes) do
   t.background = t.background or (light[t.name] and "light" or "dark")
@@ -229,7 +234,7 @@ local function sync_tmux()
       "# Colorscheme: " .. (vim.g.colors_name or "?"),
       string.format('set -g status-style "bg=%s,fg=%s"', bg, fg),
       string.format('set -g status-left "#[fg=%s,bg=%s,bold]  #S #[fg=%s,bg=%s,nobold] "', bg, accent, accent, bg),
-      string.format('set -g status-right "#[fg=%s] %%H:%%M #[bg=%s,fg=%s,bold] %%Y-%%m-%%d "', muted, accent2, bg),
+      'set -g status-right ""',
       string.format('set -g pane-border-style "fg=%s"', surface),
       string.format('set -g pane-active-border-style "fg=%s"', accent),
       string.format('set -g message-style "bg=%s,fg=%s,bold"', accent, bg),

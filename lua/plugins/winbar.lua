@@ -1,5 +1,6 @@
--- Filename (with its mini.icons icon) in the top-right corner of each window.
--- Special buffers (dashboards, pickers, help, etc.) get no winbar.
+-- Filename (with its mini.icons icon) in a small float at the top-right corner
+-- of each window (incline.nvim). Special buffers (dashboards, pickers, help,
+-- etc.) get no float.
 
 local excluded_filetypes = {
 	"help",
@@ -23,37 +24,45 @@ local excluded_filetypes = {
 }
 local excluded_buftypes = { "nofile", "terminal", "quickfix", "prompt", "help" }
 
-function _G.__winbar_filename()
-	local name = vim.fn.expand("%:t")
-	if name == "" then
-		return "[No Name]"
-	end
-	local icon, hl = require("mini.icons").get("file", name)
-	local modified = vim.bo.modified and " ●" or ""
-	return "%#" .. hl .. "#" .. icon .. " %#WinbarFilename#" .. name .. modified
-end
-
-local function set_winbar()
-	-- Floating windows (pickers, popups) never get a winbar
-	if vim.api.nvim_win_get_config(0).relative ~= "" then
-		return
-	end
-	if vim.tbl_contains(excluded_buftypes, vim.bo.buftype) or vim.tbl_contains(excluded_filetypes, vim.bo.filetype) then
-		vim.wo.winbar = ""
-		return
-	end
-	vim.wo.winbar = "%=%{%v:lua.__winbar_filename()%}  "
-end
-
 local function set_highlight()
-	local ok, comment = pcall(vim.api.nvim_get_hl, 0, { name = "Comment", link = false })
-	vim.api.nvim_set_hl(0, "WinbarFilename", { fg = ok and comment.fg or nil, bg = "NONE" })
+	local function get(name)
+		local ok, hl = pcall(vim.api.nvim_get_hl, 0, { name = name, link = false })
+		return ok and hl or {}
+	end
+	local float, comment, normal = get("NormalFloat"), get("Comment"), get("Normal")
+	local bg = float.bg or get("CursorLine").bg or normal.bg
+	vim.api.nvim_set_hl(0, "InclineNormal", { fg = normal.fg, bg = bg, bold = true })
+	vim.api.nvim_set_hl(0, "InclineNormalNC", { fg = comment.fg, bg = bg })
 end
 
-local group = vim.api.nvim_create_augroup("user_winbar", { clear = true })
-vim.api.nvim_create_autocmd({ "BufWinEnter", "WinEnter", "FileType", "BufModifiedSet" }, {
-	group = group,
-	callback = set_winbar,
+require("incline").setup({
+	window = {
+		placement = { horizontal = "right", vertical = "top" },
+		margin = { horizontal = 1, vertical = 1 },
+		padding = 1,
+		zindex = 30,
+	},
+	hide = { cursorline = "focused_win", only_win = false },
+	ignore = {
+		buftypes = excluded_buftypes,
+		filetypes = excluded_filetypes,
+		floating_wins = true,
+		unlisted_buffers = false,
+		wintypes = "special",
+	},
+	render = function(props)
+		local name = vim.fn.fnamemodify(vim.api.nvim_buf_get_name(props.buf), ":t")
+		if name == "" then
+			name = "[No Name]"
+		end
+		local icon, hl = require("mini.icons").get("file", name)
+		local modified = vim.bo[props.buf].modified and { " \u{25cf}", group = "DiagnosticWarn" } or ""
+		return { { icon .. " ", group = hl }, name, modified }
+	end,
 })
-vim.api.nvim_create_autocmd("ColorScheme", { group = group, callback = set_highlight })
+
+vim.api.nvim_create_autocmd("ColorScheme", {
+	group = vim.api.nvim_create_augroup("user_incline", { clear = true }),
+	callback = set_highlight,
+})
 set_highlight()

@@ -14,7 +14,7 @@ lua/
   config/
     init.lua               # mapleader (space) / maplocalleader (\), requires the rest
     options.lua            # vim.opt settings
-    autocmds.lua           # general autocmds, per-mode cursor colors, TS 4-space indent
+    autocmds.lua           # general autocmds, per-mode cursor colors, TS/HTML 4-space indent
     commands.lua           # :Format*, :Lint*, :Session*, :PackUpdate, :PackClean, reports
     mappings.lua           # general keymaps (ex-LazyVim defaults) + personal keymaps
     appearance.lua         # :Theme / :Font — syncs colorscheme + font to Ghostty, Kitty, tmux
@@ -70,7 +70,7 @@ Python: `pyright` for types/navigation, `ruff` for lint + fixes (its hover/defin
 ## Formatters (conform.nvim)
 
 - Lua → `stylua`; sh → `shfmt`; fish → `fish_indent`
-- JS/TS/JSON/CSS/HTML/YAML/Vue/Markdown/MDX/Astro → `prettier` (TS/TSX default to 4-space unless the project config says otherwise)
+- JS/TS/JSON/CSS/HTML/YAML/Vue/Markdown/MDX/Astro → `prettier` (TS/TSX/HTML default to 4-space unless the project config says otherwise)
 - Markdown/MDX also → `markdownlint-cli2` (only when it reports issues), `markdown-toc` (only with a `<!-- toc -->` marker)
 - Python → `ruff_organize_imports`, `ruff_format`
 - Go → `goimports`, `gofumpt`

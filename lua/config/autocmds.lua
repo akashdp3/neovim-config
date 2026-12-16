@@ -113,10 +113,10 @@ autocmd("BufWritePre", {
 	end,
 })
 
--- 4-space indentation for TypeScript / TSX (everything else defaults to 2)
+-- 4-space indentation for TypeScript / TSX / HTML (everything else defaults to 2)
 autocmd("FileType", {
 	group = augroup("ts_indent"),
-	pattern = { "typescript", "typescriptreact" },
+	pattern = { "typescript", "typescriptreact", "html" },
 	callback = function()
 		vim.opt_local.shiftwidth = 4
 		vim.opt_local.tabstop = 4

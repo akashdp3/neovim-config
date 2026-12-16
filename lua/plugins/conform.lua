@@ -53,10 +53,10 @@ require("conform").setup({
 			condition = function(_, ctx)
 				return prettier_has_parser(ctx)
 			end,
-			-- 4-space indent for TS/TSX unless the project's prettier config says otherwise
+			-- 4-space indent for TS/TSX/HTML unless the project's prettier config says otherwise
 			prepend_args = function(_, ctx)
 				local ft = vim.bo[ctx.buf].filetype
-				if ft == "typescript" or ft == "typescriptreact" then
+				if ft == "typescript" or ft == "typescriptreact" or ft == "html" then
 					return { "--tab-width", "4", "--config-precedence", "prefer-file" }
 				end
 				return {}

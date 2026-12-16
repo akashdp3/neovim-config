@@ -29,6 +29,7 @@ vim.pack.add({
 	{ src = gh("catppuccin/nvim"), name = "catppuccin" },
 	{ src = gh("loctvl842/monokai-pro.nvim") },
 	{ src = gh("oxfist/night-owl.nvim") },
+	{ src = gh("folke/tokyonight.nvim") },
 
 	-- Libraries
 	{ src = gh("nvim-lua/plenary.nvim") },
@@ -41,6 +42,7 @@ vim.pack.add({
 	{ src = gh("folke/which-key.nvim") },
 	{ src = gh("nvim-lualine/lualine.nvim") },
 	{ src = gh("folke/noice.nvim") },
+	{ src = gh("b0o/incline.nvim") },
 
 	-- Editor
 	{ src = gh("folke/flash.nvim") },

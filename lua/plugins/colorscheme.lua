@@ -12,6 +12,7 @@ require("catppuccin").setup({ integrations = { blink_cmp = true } })
 -- Variants are picked by colorscheme name (monokai-pro-octagon, …)
 require("monokai-pro").setup({})
 require("night-owl").setup({})
+require("tokyonight").setup({ style = "night" })
 
 local appearance = require("config.appearance")
 appearance.setup() -- :Theme / :Font / :ThemeInfo
