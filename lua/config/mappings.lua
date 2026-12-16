@@ -189,7 +189,20 @@ vim.api.nvim_create_autocmd("FileType", {
 -- Personal keymaps
 -- ════════════════════════════════════════════════════════════════════════════
 
---- Floating :term lazygit (no plugin). q / Esc close from Terminal-Normal (<C-\\><C-n>).
+--- LG_CONFIG_FILE for the float: the user's lazygit config plus our lazygit.yml (Esc quits).
+local function lazygit_config_files()
+	local files = vim.env.LG_CONFIG_FILE
+	if not files or files == "" then
+		local dir = vim.trim(vim.fn.system({ "lazygit", "--print-config-dir" }))
+		local default = dir .. "/config.yml"
+		files = vim.fn.filereadable(default) == 1 and default or nil
+	end
+	local extra = vim.fn.stdpath("config") .. "/lazygit.yml"
+	return files and (files .. "," .. extra) or extra
+end
+
+--- Floating :term lazygit (no plugin). Esc at lazygit's top level quits it;
+--- q / Esc also close from Terminal-Normal (<C-\\><C-n>).
 local function open_lazygit_float()
 	local buf = vim.api.nvim_create_buf(false, true)
 	local vw = vim.o.columns
@@ -236,6 +249,7 @@ local function open_lazygit_float()
 	vim.fn.jobstart("lazygit", {
 		term = true,
 		cwd = vim.fn.getcwd(0),
+		env = { LG_CONFIG_FILE = lazygit_config_files() },
 		on_exit = function()
 			vim.schedule(shutdown)
 		end,

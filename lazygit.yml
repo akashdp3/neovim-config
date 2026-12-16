@@ -1,0 +1,3 @@
+# Extra lazygit config for the <leader>lg float (lua/config/mappings.lua).
+# Esc still backs out of popups/sub-views first; at the top level it quits.
+quitOnTopLevelReturn: true

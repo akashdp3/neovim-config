@@ -23,7 +23,13 @@ require("snacks").setup({
 	words = { enabled = true },
 	statuscolumn = { enabled = true },
 	scratch = { enabled = true },
-	lazygit = { enabled = true },
+	lazygit = {
+		enabled = true,
+		-- Esc quits from lazygit's top level (it still backs out of popups first)
+		config = { quitOnTopLevelReturn = true },
+		-- Send every Esc to lazygit instead of double-Esc → Terminal-Normal
+		win = { keys = { term_normal = false } },
+	},
 	gitbrowse = { enabled = true },
 	explorer = { enabled = true, replace_netrw = true },
 	dashboard = {
